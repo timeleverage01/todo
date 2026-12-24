@@ -12,6 +12,10 @@ const todoForm = document.getElementById("todo-form");
 const todoInput = document.getElementById("todo-input");
 const todoList = document.getElementById("todo-list");
 const remainingCount = document.getElementById("remaining-count");
+const progressText = document.getElementById("progress-text");
+const progressPercent = document.getElementById("progress-percent");
+const progressBar = document.getElementById("progress-bar");
+const progressFill = document.getElementById("progress-fill");
 const emptyMessage = document.getElementById("empty-message");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
@@ -81,14 +85,28 @@ function getFilteredTodos() {
 
 // todos 배열과 currentFilter를 기준으로 화면 전체를 다시 그리는 함수
 function render() {
+
+  //render() 함수 호출 확인
+  console.log('render 호출됨', todos)
+
   // 기존 목록을 비운 뒤 처음부터 다시 그립니다.
   todoList.innerHTML = "";
 
   const filteredTodos = getFilteredTodos();
 
   // 완료되지 않은 할 일 개수 계산
-  const activeCount = todos.filter((todo) => !todo.completed).length;
+  const totalCount = todos.length;
+  const completedCount = todos.filter((todo) => todo.completed).length;
+  const activeCount = totalCount - completedCount;
   remainingCount.textContent = `남은 할 일 ${activeCount}개`;
+
+  // 진행률 계산: 완료 개수 ÷ 전체 개수 × 100 (전체가 0이면 0%)
+  const progress =
+    totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
+  progressText.textContent = `오늘 완료한 개수 ${completedCount} / ${totalCount}`;
+  progressPercent.textContent = `${progress}%`;
+  progressFill.style.width = `${progress}%`;
+  progressBar.setAttribute("aria-valuenow", String(progress));
 
   // 필터 탭 버튼의 활성(active) 표시 갱신
   filterButtons.forEach((button) => {
