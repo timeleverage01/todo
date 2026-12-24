@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>대학생 할 일 관리 (To-Do)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="todo-app">
+    <header class="app-header">
+      <h1>과제 & 할 일 목록</h1>
+      <p class="subtitle">오늘 해야 할 과제와 일정을 깔끔하게 정리해 보세요.</p>
+    </header>
+
+    <!-- form 태그를 사용하면 버튼 클릭과 Enter 키 입력을 한 번에 처리할 수 있습니다. -->
+    <form id="todo-form" class="todo-form">
+      <input
+        type="text"
+        id="todo-input"
+        class="todo-input"
+        placeholder="할 일이나 과제를 입력하세요"
+        autocomplete="off"
+        aria-label="할 일 입력"
+      >
+      <button type="submit" class="add-btn">추가</button>
+    </form>
+
+    <section class="toolbar" aria-label="목록 필터 및 상태">
+      <div class="filter-tabs" role="tablist" aria-label="할 일 필터">
+        <button type="button" class="filter-btn active" data-filter="all" role="tab" aria-selected="true">전체</button>
+        <button type="button" class="filter-btn" data-filter="active" role="tab" aria-selected="false">진행중</button>
+        <button type="button" class="filter-btn" data-filter="completed" role="tab" aria-selected="false">완료</button>
+      </div>
+      <p id="remaining-count" class="remaining-count">남은 할 일 0개</p>
+    </section>
+
+    <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+    <p id="empty-message" class="empty-message" hidden>표시할 할 일이 없습니다.</p>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
