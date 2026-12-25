@@ -10,6 +10,7 @@ let currentFilter = "all";
 // 자주 사용할 HTML 요소들을 미리 찾아 변수에 저장
 const todoForm = document.getElementById("todo-form");
 const todoInput = document.getElementById("todo-input");
+const errorMessage = document.getElementById("error-message");
 const todoList = document.getElementById("todo-list");
 const remainingCount = document.getElementById("remaining-count");
 const progressText = document.getElementById("progress-text");
@@ -19,15 +20,34 @@ const progressFill = document.getElementById("progress-fill");
 const emptyMessage = document.getElementById("empty-message");
 const filterButtons = document.querySelectorAll(".filter-btn");
 
+// 할 일 객체가 올바른 구조인지 확인하는 함수
+function isValidTodo(item) {
+  return (
+    item !== null &&
+    typeof item === "object" &&
+    (typeof item.id === "string" || typeof item.id === "number") &&
+    typeof item.text === "string" &&
+    typeof item.completed === "boolean"
+  );
+}
+
+// 소수점 없는 고유한 문자열 ID를 만드는 함수
+function createTodoId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
 // localStorage에서 저장된 할 일 배열을 불러오는 함수
 function loadTodos() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) {
-    return [];
-  }
   try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) {
+      return [];
+    }
     const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.filter(isValidTodo) : [];
   } catch (error) {
     return [];
   }
@@ -35,25 +55,56 @@ function loadTodos() {
 
 // 현재 todos 배열을 localStorage에 문자열(JSON)로 저장하는 함수
 function saveTodos() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+  } catch (error) {
+    // 저장소 차단이나 용량 초과 시에도 화면 갱신(render)이 멈추지 않도록 합니다.
+  }
 }
 
-// 새 할 일을 todos 배열에 추가하는 함수
+// 입력창 아래 안내 문구를 표시하거나 숨기는 함수
+function showError(message) {
+  errorMessage.textContent = message;
+  errorMessage.hidden = false;
+}
+
+function clearError() {
+  errorMessage.textContent = "";
+  errorMessage.hidden = true;
+}
+
+// 새 할 일을 todos 배열에 추가하는 함수 (추가 성공 시 true 반환)
 function addTodo(text) {
   const trimmedText = text.trim();
   if (!trimmedText) {
-    return;
+    clearError();
+    return false;
+  }
+
+  // 전체 목록(진행중 + 완료)에 같은 내용이 있는지 확인
+  const isDuplicate = todos.some((todo) => todo.text === trimmedText);
+  if (isDuplicate) {
+    showError("이미 등록된 할 일입니다.");
+    return false;
   }
 
   const newTodo = {
-    id: Date.now() + Math.random(),
+    id: createTodoId(),
     text: trimmedText,
     completed: false,
   };
 
   todos.push(newTodo);
+
+  // "완료" 탭에서 새 할 일을 추가한 경우 바로 보이도록 "전체" 탭으로 전환합니다.
+  if (currentFilter === "completed") {
+    currentFilter = "all";
+  }
+
+  clearError();
   saveTodos();
   render();
+  return true;
 }
 
 // 특정 할 일의 완료 상태를 반전(true <-> false)하는 함수
@@ -85,10 +136,6 @@ function getFilteredTodos() {
 
 // todos 배열과 currentFilter를 기준으로 화면 전체를 다시 그리는 함수
 function render() {
-
-  //render() 함수 호출 확인
-  console.log('render 호출됨', todos)
-
   // 기존 목록을 비운 뒤 처음부터 다시 그립니다.
   todoList.innerHTML = "";
 
@@ -152,9 +199,18 @@ function render() {
 // 폼 제출(Enter 키 또는 "추가" 버튼 클릭) 이벤트 연결
 todoForm.addEventListener("submit", (event) => {
   event.preventDefault(); // 페이지가 새로고침되는 기본 동작을 막습니다.
-  addTodo(todoInput.value);
-  todoInput.value = "";
+  const isAdded = addTodo(todoInput.value);
+  if (isAdded) {
+    todoInput.value = "";
+  }
   todoInput.focus();
+});
+
+// 사용자가 다시 입력을 시작하면 중복 안내 문구를 숨깁니다.
+todoInput.addEventListener("input", () => {
+  if (!errorMessage.hidden) {
+    clearError();
+  }
 });
 
 // 필터 탭 클릭 이벤트 연결
