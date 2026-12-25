@@ -1,28 +1,24 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>대학생 할 일 관리 (To-Do)</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <main class="todo-app">
     <header class="app-header">
-      <h1>과제 & 할 일 목록</h1>
+      <h1>오늘의 할 일</h1>
       <p class="subtitle">오늘 해야 할 과제와 일정을 깔끔하게 정리해 보세요.</p>
     </header>
 
     <!-- form 태그를 사용하면 버튼 클릭과 Enter 키 입력을 한 번에 처리할 수 있습니다. -->
     <form id="todo-form" class="todo-form">
-      <input
-        type="text"
-        id="todo-input"
-        class="todo-input"
-        placeholder="할 일이나 과제를 입력하세요"
-        autocomplete="off"
-        aria-label="할 일 입력"
-      >
+      <input type="text" id="todo-input" class="todo-input" placeholder="할 일이나 과제를 입력하세요" autocomplete="off"
+        aria-label="할 일 입력">
       <button type="submit" class="add-btn">추가</button>
     </form>
     <p id="error-message" class="error-message" role="alert" hidden></p>
@@ -41,15 +37,8 @@
         <span id="progress-text" class="progress-text">오늘 완료한 개수 0 / 0</span>
         <span id="progress-percent" class="progress-percent">0%</span>
       </div>
-      <div
-        id="progress-bar"
-        class="progress-bar"
-        role="progressbar"
-        aria-label="할 일 완료 진행률"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-      >
+      <div id="progress-bar" class="progress-bar" role="progressbar" aria-label="할 일 완료 진행률" aria-valuemin="0"
+        aria-valuemax="100" aria-valuenow="0">
         <div id="progress-fill" class="progress-fill"></div>
       </div>
     </section>
@@ -60,4 +49,5 @@
 
   <script src="app.js"></script>
 </body>
+
 </html>
